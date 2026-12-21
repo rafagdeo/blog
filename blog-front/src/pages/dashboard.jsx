@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { loadArticles } from '../api';
-import { SquarePen } from 'lucide-react';
+import { loadArticlesPage } from '../api';
+import { ArrowLeft, ArrowRight, SquarePen } from 'lucide-react';
 import { Link } from 'react-router';
 
 function Dashboard() {
@@ -17,17 +17,26 @@ function Dashboard() {
 
   const [posts, setPosts] = useState([]);
   const [erro, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
     let ignorar = false;
 
-    loadArticles()
-      .then((artigos) => {
-        if (!Array.isArray(artigos)) {
+    setCarregando(true);
+    setError('');
+
+    loadArticlesPage(page, 10)
+      .then(({ posts, pagination }) => {
+        if (!Array.isArray(posts)) {
           throw new Error('A API não retornou uma lista de artigos.');
         }
-        if (!ignorar) setPosts(artigos);
+
+        if (!ignorar) {
+          setPosts(posts);
+          setPagination(pagination);
+        }
       })
       .catch((error) => {
         if (!ignorar) setError(error.message);
@@ -39,7 +48,7 @@ function Dashboard() {
     return () => {
       ignorar = true;
     };
-  }, []);
+  }, [page]);
 
   function urlImagem(caminho) {
     const path = caminho.startsWith('/storage/library/')
@@ -78,7 +87,7 @@ function Dashboard() {
     <>
       <section className="my-24 container mx-auto">
         <h1 className="text-3xl font-bold">Lista de artigos</h1>
-        <table className="mt-12 border border-gray-300 rounded-xl overflow-x-scroll">
+        <table className="mt-12 border border-gray-300 rounded-xl w-100">
           <thead className="bg-gray-200 p-4">
             <tr className="p-4">
               {thead.map((head) => (
@@ -120,7 +129,9 @@ function Dashboard() {
                   <td className="p-3">{post.id}</td>
                   <td className="p-3 font-medium">{post.title}</td>
                   <td className="p-3">{post.short_description}</td>
-                  <td className="p-3">{post.category_name || 'Sem categoria'}</td>
+                  <td className="p-3">
+                    {post.category_name || 'Sem categoria'}
+                  </td>
                   <td className="p-3">
                     {post.primary_image ? (
                       <img
@@ -142,7 +153,7 @@ function Dashboard() {
                   </td>
                   <td className="justidy-end flex align-middle items-center">
                     <Link
-                      to={`/dashoard/edit-post/${post.slug}`}
+                      to={`/dashboard/edit-post/${post.slug}`}
                       className="w-100"
                     >
                       <SquarePen />
@@ -152,7 +163,42 @@ function Dashboard() {
               ))
             )}
           </tbody>
+          <tfoot className="bg-gray-200">
+            <tr>
+              <td colSpan={thead.length} className="p-4">
+                Total de artigos: {pagination?.total ?? 0}
+              </td>
+            </tr>
+          </tfoot>
         </table>
+        {pagination && (
+          <div className="mt-4 flex w-full justify-between items-center gap-4">
+            <span className="w-1/2">
+              Página {pagination.page} de {pagination.totalPages || 1}
+            </span>
+            <div className="flex w-1/2  gap-4 items-center justify-end">
+              <button
+                type="button"
+                disabled={carregando || !pagination.hasPreviousPage}
+                onClick={() => setPage((atual) => atual - 1)}
+                className="rounded border px-3 py-2 disabled:opacity-50 flex items-center gap-2"
+              > 
+                < ArrowLeft width={20} />
+                Anterior
+              </button>
+
+              <button
+                type="button"
+                disabled={carregando || !pagination.hasNextPage}
+                onClick={() => setPage((atual) => atual + 1)}
+                className="rounded border px-3 py-2 disabled:opacity-50 flex items-center gap-2"
+              >
+                Próxima
+                < ArrowRight width={20} />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

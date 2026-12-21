@@ -1,5 +1,5 @@
 export async function loadCategories() {
-  const response = await fetch("/api/categories/");
+  const response = await fetch('/api/categories/');
 
   if (!response.ok) {
     throw new Error(`Erro HTTP: ${response.status}`);
@@ -10,7 +10,12 @@ export async function loadCategories() {
 }
 
 export async function loadArticles() {
-  const response = await fetch("/api/articles");
+  const { posts } = await loadArticlesPage();
+  return posts;
+}
+
+export async function loadArticlesPage(page = 1, limit = 10) {
+  const response = await fetch(`/api/articles?page=${page}&limit=${limit}`);
 
   const data = await response.json();
 
@@ -18,7 +23,10 @@ export async function loadArticles() {
     throw new Error(data.message || `Erro HTTP: ${response.status}`);
   }
 
-  return data.message;
+  return {
+    posts: data.message,
+    pagination: data.pagination,
+  };
 }
 
 export async function loadArticle(id) {
@@ -34,10 +42,10 @@ export async function loadArticle(id) {
 }
 
 export async function createCategoryApi(name) {
-  const response = await fetch("/api/create-category", {
-    method: "POST",
+  const response = await fetch('/api/create-category', {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({ name }),
   });
@@ -51,8 +59,8 @@ export async function createCategoryApi(name) {
 }
 
 export async function createArtigo(formData, accessToken) {
-  const response = await fetch("/api/create-post", {
-    method: "POST",
+  const response = await fetch('/api/create-post', {
+    method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -69,10 +77,10 @@ export async function createArtigo(formData, accessToken) {
 }
 
 export async function loginUser(dataUser) {
-  const response = await fetch("/api/login", {
-    method: "POST",
+  const response = await fetch('/api/login', {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify(dataUser),
   });

@@ -30,7 +30,7 @@ function HeaderAdmin() {
                   ripple={false}
                   className="flex items-center gap-2 rounded-lg px-4 py-2  text-lg font-medium normal-case text-white hover:bg-white/10 focus:bg-white/10 active:bg-white/10"
                 >
-                  Postagem
+                  Artigos
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 20 20"

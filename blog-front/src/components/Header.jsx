@@ -15,7 +15,7 @@ function Header() {
 
   return (
     <>
-      <section className="bg-black text-white py-4">
+      <section className="bg-black text-white py-5">
         <div className="flex container mx-auto justify-between items-center">
           <div className="flex align-middle">
             <Link to="/" className="text-3xl hover:text-blue-500 font-bold">
