@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.container{
+    width: 1240px;
+}
+
+.input {
+    @apply border border-gray-300 bg-white px-4 py-2 rounded-md
+
+}
+.input:hover{
+    @apply border-gray-400 
+}
+.input-select{
+    @apply border border-gray-300 bg-white px-4 py-2 rounded-md
+}
+
+.btn-primary{
+    @apply bg-blue-500 rounded-xl text-white font-bold px-4 py-3
+}
+.btn-primary:hover {
+    @apply bg-blue-700
+}
+
+.statusGreen {
+    @apply bg-green-200 text-green-600 px-4 py-2 rounded-xl border-green-600
+}
