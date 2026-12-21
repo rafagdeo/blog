@@ -1,6 +1,17 @@
+# Dependências
 node_modules/
+
+# Build
 dist/
+
+# Variáveis de ambiente
 .env
 .env.*
 !.env.example
+
+# macOS
 .DS_Store
+
+# Uploads de usuários
+blog-template/src/storage/library/*
+!blog-template/src/storage/library/.gitkeep
