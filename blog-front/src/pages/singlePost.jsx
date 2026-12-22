@@ -1,30 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import ArticleImage from '../components/ArticleImage';
 import { loadArticle } from '../api/index';
 
 function SinglePost() {
   const { id } = useParams();
+  return <PostContent key={id} id={id} />;
+}
+
+function PostContent({ id }) {
 
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  function urlImagem(caminho) {
-    if (!caminho) return null;
-
-    const path = caminho.startsWith('/storage/library/')
-      ? caminho
-      : `/storage/library/${caminho}`;
-
-    return `http://localhost:3000${path}`;
-  }
-
   useEffect(() => {
     let ignore = false;
-
-    setLoading(true);
-    setError('');
-    setArticle(null);
 
     loadArticle(id)
       .then((data) => {
@@ -49,7 +40,7 @@ function SinglePost() {
   return (
     <>
 
-      <main className="w-full md:w-[800px] mx-auto my-12 px-4">
+      <main className="reading-page page">
         {loading ? (
           <p>Carregando artigo...</p>
         ) : error ? (
@@ -58,21 +49,21 @@ function SinglePost() {
           <p>Artigo não encontrado.</p>
         ) : (
           <article>
-            <img
-              className="w-full object-cover h-full md:h-[400px] rounded-3xl mb-4 border-gray-300 border"
-              src={urlImagem(article.primary_image)}
+            <ArticleImage
+              className="reading-image"
+              src={article.primary_image}
               alt={article.title}
             />
-            <div className="flex gap-4 items-center py-4">
+            <div className="flex flex-wrap gap-4 items-center py-4">
               <span>{formattedDate}</span>
               <span className='bg-blue-200 rounded-xl px-3'>{article.category_name}</span>
             </div>
 
-            <h1 className="text-3xl font-bold">{article.title}</h1>
+            <h1 className="reading-title">{article.title}</h1>
 
             <p className="my-4">{article.short_description}</p>
 
-            <div className="whitespace-pre-wrap">{article.description}</div>
+            <div className="article-body whitespace-pre-wrap">{article.description}</div>
           </article>
         )}
       </main>

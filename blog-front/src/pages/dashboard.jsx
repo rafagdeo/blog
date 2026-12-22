@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react';
 import { loadArticlesPage } from '../api';
-import { ArrowLeft, ArrowRight, SquarePen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Plus, SquarePen } from 'lucide-react';
 import { Link } from 'react-router';
+import ArticleImage from '../components/ArticleImage';
 
 function Dashboard() {
-  const thead = [
-    'ID',
-    'Título',
-    'Breve descrição',
-    'Categoria',
-    'Capa',
-    'Criado',
-    'Status',
-    'Editar',
-  ];
-
   const [posts, setPosts] = useState([]);
   const [erro, setError] = useState('');
   const [page, setPage] = useState(1);
@@ -23,9 +13,6 @@ function Dashboard() {
 
   useEffect(() => {
     let ignorar = false;
-
-    setCarregando(true);
-    setError('');
 
     loadArticlesPage(page, 10)
       .then(({ posts, pagination }) => {
@@ -50,157 +37,169 @@ function Dashboard() {
     };
   }, [page]);
 
-  function urlImagem(caminho) {
-    const path = caminho.startsWith('/storage/library/')
-      ? caminho
-      : `/storage/library/${caminho}`;
-
-    return `http://localhost:3000${path}`;
+  function changePage(nextPage) {
+    setCarregando(true);
+    setError('');
+    setPage(nextPage);
   }
 
-  function StatusBadge({ status }) {
-    const estilos = 'inline-block rounded-full px-3 py-1 text-xs font-semibold';
-
-    if (status === 'public') {
-      return (
-        <span className={`${estilos} bg-green-100 text-green-700`}>
-          Publicado
-        </span>
-      );
-    }
-
-    if (status === 'draft') {
-      return (
-        <span className={`${estilos} bg-yellow-100 text-yellow-800`}>
-          Rascunho
-        </span>
-      );
-    }
-
-    return (
-      <span className={`${estilos} bg-gray-100 text-gray-700`}>
-        Desconhecido
-      </span>
-    );
-  }
   return (
-    <>
-      <section className="my-24 container mx-auto">
-        <h1 className="text-3xl font-bold">Lista de artigos</h1>
-        <table className="mt-12 border border-gray-300 rounded-xl w-100">
-          <thead className="bg-gray-200 p-4">
-            <tr className="p-4">
-              {thead.map((head) => (
-                <th key={head} scope="col" className="p-4 text-left">
-                  {head}
+    <main className="container page dashboard-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Seu conteúdo</p>
+          <h1>Artigos</h1>
+          <p>Organize suas ideias e acompanhe suas publicações.</p>
+        </div>
+        <Link to="/dashboard/create-post" className="btn-primary">
+          <Plus size={18} /> Criar artigo
+        </Link>
+      </div>
+      <section
+        className="content-panel"
+        aria-label="Lista de artigos"
+        aria-busy={carregando}
+      >
+        <div className="panel-heading">
+          <h2>Todas as publicações</h2>
+          <span className="count-badge">
+            {pagination?.total ?? '—'} artigos
+          </span>
+        </div>
+        {carregando ? (
+          <p className="empty-state" role="status">
+            Carregando artigos...
+          </p>
+        ) : erro ? (
+          <p className="empty-state error-message" role="alert">
+            {erro}
+          </p>
+        ) : !posts.length ? (
+          <div className="empty-state">
+            <h2>Nenhum artigo por aqui ainda</h2>
+            <p>Comece compartilhando sua primeira ideia.</p>
+            <Link className="text-link" to="/dashboard/create-post">
+              Criar primeiro artigo <ArrowRight size={16} />
+            </Link>
+          </div>
+        ) : (
+          <table className="articles-table">
+            <caption className="sr-only">
+              Artigos, categorias, datas e status de publicação
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Artigo</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Publicado em</th>
+                <th scope="col">Status</th>
+                <th scope="col">
+                  <span className="sr-only">Ações</span>
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {carregando ? (
-              <tr>
-                <td colSpan={thead.length} className="p-4" role="status">
-                  Carregando artigos...
-                </td>
               </tr>
-            ) : erro ? (
-              <tr>
-                <td
-                  colSpan={thead.length}
-                  className="p-4 text-red-600"
-                  role="alert"
-                >
-                  {erro}
-                </td>
-              </tr>
-            ) : posts.length === 0 ? (
-              <tr>
-                <td colSpan={thead.length} className="p-4">
-                  Nenhum artigo encontrado.
-                </td>
-              </tr>
-            ) : (
-              posts.map((post) => (
-                <tr
-                  key={post.id}
-                  className="border-t border-gray-200 hover:bg-gray-50"
-                >
-                  <td className="p-3">{post.id}</td>
-                  <td className="p-3 font-medium">{post.title}</td>
-                  <td className="p-3">{post.short_description}</td>
-                  <td className="p-3">
-                    {post.category_name || 'Sem categoria'}
-                  </td>
-                  <td className="p-3">
-                    {post.primary_image ? (
-                      <img
-                        src={urlImagem(post.primary_image)}
-                        alt={post.title}
-                        className="h-16 w-24 rounded-lg object-cover"
+            </thead>
+            <tbody>
+              {posts.map((post) => (
+                <tr key={post.id}>
+                  <td>
+                    <div className="article-cell">
+                      <ArticleImage
+                        src={post.primary_image}
+                        alt=""
+                        className="table-thumbnail"
                       />
-                    ) : (
-                      'Sem capa'
-                    )}
+                      <div>
+                        <span className="article-id">ID #{post.id}</span>
+                        <Link
+                          className="article-title"
+                          to={`/posts/${post.id}`}
+                        >
+                          {post.title}
+                        </Link>
+                        <p className="article-summary">
+                          {post.short_description}
+                        </p>
+                      </div>
+                    </div>
                   </td>
-                  <td className="p-3">
+                  <td data-label="Categoria">
+                    <span className="category-tag">
+                      {post.category_name || 'Sem categoria'}
+                    </span>
+                  </td>
+                  <td data-label="Publicado em" className="date-cell">
                     {post.created_at
                       ? new Date(post.created_at).toLocaleDateString('pt-BR')
                       : '—'}
                   </td>
-                  <td className="p-3">
-                    <StatusBadge status={post.status} />
-                  </td>
-                  <td className="justidy-end flex align-middle items-center">
-                    <Link
-                      to={`/dashboard/edit-post/${post.slug}`}
-                      className="w-100"
+                  <td data-label="Status">
+                    <span
+                      className={`status-badge ${post.status === 'public' ? 'published' : post.status === 'draft' ? 'draft' : ''}`}
                     >
-                      <SquarePen />
+                      {post.status === 'public'
+                        ? 'Publicado'
+                        : post.status === 'draft'
+                          ? 'Rascunho'
+                          : 'Desconhecido'}
+                    </span>
+                  </td>
+                  <td className="table-action">
+                    <Link
+                      to={`/posts/${post.id}`}
+                      className="icon-button"
+                      aria-label={`Visualizar artigo: ${post.title}`}
+                      title='Visualizar'
+                    >
+                      <Eye size={19} />
+                      <span className="mobile-action-label">
+                        Visualizar artigo
+                      </span>
+                    </Link>
+                    <Link
+                      to={`/posts/${post.id}`}
+                      className="icon-button"
+                      aria-label={`Editar artigo: ${post.title}`}
+                      title='Editar'
+                    >
+                      <SquarePen size={19} />
+                      <span className="mobile-action-label">
+                        Editar artigo
+                      </span>
                     </Link>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-          <tfoot className="bg-gray-200">
-            <tr>
-              <td colSpan={thead.length} className="p-4">
-                Total de artigos: {pagination?.total ?? 0}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-        {pagination && (
-          <div className="mt-4 flex w-full justify-between items-center gap-4">
-            <span className="w-1/2">
-              Página {pagination.page} de {pagination.totalPages || 1}
+              ))}
+            </tbody>
+          </table>
+        )}
+        {pagination && !erro && (
+          <div className="pagination">
+            <span>
+              Página <strong>{pagination.page}</strong> de{' '}
+              {pagination.totalPages || 1}
             </span>
-            <div className="flex w-1/2  gap-4 items-center justify-end">
+            <div className="pagination-actions">
               <button
                 type="button"
                 disabled={carregando || !pagination.hasPreviousPage}
-                onClick={() => setPage((atual) => atual - 1)}
-                className="rounded border px-3 py-2 disabled:opacity-50 flex items-center gap-2"
-              > 
-                < ArrowLeft width={20} />
-                Anterior
+                onClick={() => changePage(page - 1)}
+                className="btn-secondary"
+              >
+                <ArrowLeft size={16} /> Anterior
               </button>
-
               <button
                 type="button"
                 disabled={carregando || !pagination.hasNextPage}
-                onClick={() => setPage((atual) => atual + 1)}
-                className="rounded border px-3 py-2 disabled:opacity-50 flex items-center gap-2"
+                onClick={() => changePage(page + 1)}
+                className="btn-secondary"
               >
-                Próxima
-                < ArrowRight width={20} />
+                Próxima <ArrowRight size={16} />
               </button>
             </div>
           </div>
         )}
       </section>
-    </>
+    </main>
   );
 }
 

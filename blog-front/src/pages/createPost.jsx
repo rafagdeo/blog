@@ -74,11 +74,11 @@ function CreatePost() {
 
   return (
     <>
-      <section className="w-full md:w-[600px] mx-auto my-24">
-        <h1 className="font-bold text-4xl mb-4">Criar artigo</h1>
-        <form onSubmit={handleSubmit}>
+      <section className="form-page page">
+        <h1 className="form-title">Criar artigo</h1>
+        <form onSubmit={handleSubmit} className="form-panel">
           <div className="flex flex-col gap-2 mb-8">
-            <label htmlFor="name">Name</label>
+            <label htmlFor="name">Título do artigo</label>
             <input
               className="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow"
               placeholder="Nome da sua postagem"
@@ -90,7 +90,7 @@ function CreatePost() {
           </div>
 
           <div className="flex flex-col gap-2 mb-8">
-            <label htmlFor="name">Short Description</label>
+            <label htmlFor="shortDescription">Resumo</label>
             <input
               className="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded-md px-3 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-300 shadow-sm focus:shadow"
               placeholder="Breve descrição do artigo..."
@@ -102,7 +102,7 @@ function CreatePost() {
           </div>
 
           <div className="flex flex-col gap-2 mb-8">
-            <label htmlFor="name">Descrição do artigo</label>
+            <label htmlFor="description">Descrição do artigo</label>
             <textarea
               rows={9}
               cols={40}
@@ -111,12 +111,12 @@ function CreatePost() {
               id="description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              type="textarea"
+
             />
           </div>
 
           <div className="flex flex-col gap-2 mb-8">
-            <label htmlFor="name">Imagem capa do artigo</label>
+            <label htmlFor="file-input">Imagem capa do artigo</label>
             <input
               type="file"
               id="file-input"
@@ -127,7 +127,7 @@ function CreatePost() {
           </div>
 
           <div className="flex flex-col gap-2 mb-8">
-            <label htmlFor="name">Selecione a categoria</label>
+            <label htmlFor="categoriesId">Selecione a categoria</label>
             {errorApi && (
               <p className="mt-4 text-center text-sm text-gray-600">
                 API de categorias indisponível no momento.
@@ -153,21 +153,21 @@ function CreatePost() {
           </div>
 
           <div className="flex flex-col gap-2 mb-8">
-            <label htmlFor="name">Selecione o status</label>
+            <label htmlFor="statusId">Selecione o status</label>
             <select
               id="statusId"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
               className='input-select'
             >
-              <option value="draft">Draft</option>
-              <option value="public">Public</option>
+              <option value="draft">Rascunho</option>
+              <option value="public">Publicado</option>
             </select>
           </div>
 
           <button
             type="submit"
-            className="bg-blue-600 rounded-xl text-white px-8 py-2"
+            className="btn-primary"
           >
             Cadastrar
           </button>

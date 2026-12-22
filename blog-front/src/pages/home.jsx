@@ -1,105 +1,85 @@
 import { Link } from 'react-router';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { loadArticles } from '../api/index';
-import concatFuntion from '../auxiliar/functions';
+import { loadArticles } from '../api';
+import ArticleImage from '../components/ArticleImage';
+import ArticleCard from '../components/ArticleCard';
 
-const Home = () => {
+export default function Home() {
   const [articles, setArticles] = useState([]);
-  const [errorApi, setErrorApi] = useState('');
-
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    let ignore = false;
     loadArticles()
-      .then(setArticles)
-      .catch((error) => setErrorApi(error.message));
+      .then((data) => {
+        if (!ignore) setArticles(data);
+      })
+      .catch((error) => {
+        if (!ignore) setError(error.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
   }, []);
-
-  const featuredArticle = articles[0];
-  const otherArticles = articles.slice(1);
-
-  function urlImagem(caminho) {
-    if (!caminho) return null;
-
-    const path = caminho.startsWith('/storage/library/')
-      ? caminho
-      : `/storage/library/${caminho}`;
-
-    return `http://localhost:3000${path}`;
-  }
-
+  const featured = articles[0];
   return (
-    <>
-      <section className="my-12 container mx-auto">
-        {errorApi && (
-          <p className="mt-4 text-center text-sm text-gray-600">
-            Não foi possível carregar os artigos: {errorApi}
-          </p>
-        )}
-
-        {featuredArticle ? (
-          <article className="flex justify-between items-center rounded-3xl bg-black p-8 text-white h-[450px]">
-            <div className="w-full lg:w-1/2 flex-col inline-block p-12">
-              <p className="mb-2 text-sm uppercase tracking-wide bg-blue-200 px-4 font-bold rounded-lg text-black inline-block">
-                Destaque
-              </p>
-              <Link to={`/posts/${featuredArticle.id}`}>
-                <h1 className="text-3xl font-bold hover:underline">
-                  {concatFuntion(featuredArticle.title)}
-                </h1>
-              </Link>
-              {featuredArticle.short_description && (
-                <p className="my-4">{featuredArticle.short_description}</p>
-              )}
-              <Link
-                to={`/posts/${featuredArticle.id}`}
-                className="inline-block bg-blue-500 hover:bg-blue-200 text-black font-bold px-6 py-2 rounded-lg"
-              >
-                Ver noticia
+    <main className="container page">
+      <div className="editorial-heading">
+        <p className="eyebrow">Ideias que merecem espaço</p>
+        <h1>
+          Novas histórias.
+          <br />
+          <span>Outros pontos de vista.</span>
+        </h1>
+      </div>
+      {loading ? (
+        <p className="empty-state" role="status">
+          Carregando artigos...
+        </p>
+      ) : error ? (
+        <p className="empty-state error-message" role="alert">
+          Não foi possível carregar os artigos: {error}
+        </p>
+      ) : !featured ? (
+        <p className="empty-state">Novas histórias chegam em breve.</p>
+      ) : (
+        <>
+          <article className="featured-article">
+            <div className="featured-content">
+              <span className="featured-label">Em destaque</span>
+              <h2>
+                <Link to={`/posts/${featured.id}`}>{featured.title}</Link>
+              </h2>
+              <p>{featured.short_description}</p>
+              <Link className="btn-primary" to={`/posts/${featured.id}`}>
+                Ler história <ArrowUpRight size={18} />
               </Link>
             </div>
-            {featuredArticle.primary_image && (
-              <img
-                className="w-full lg:w-1/2 object-cover h-full rounded-3xl"
-                src={urlImagem(featuredArticle.primary_image)}
-                alt={featuredArticle.title}
-              />
-            )}
+            <ArticleImage
+              src={featured.primary_image}
+              alt={featured.title}
+              className="featured-image"
+            />
           </article>
-        ) : (
-          !errorApi && <p>Carregando artigos...</p>
-        )}
-        {otherArticles.length > 0 && (
-          <div className="mt-12 container mx-auto">
-            <h2 className="mb-4 text-2xl font-bold">Últimas notícias</h2>
-            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-              {otherArticles.map((article) => (
-                <article key={article.id}>
-                  <img
-                    className="w-full object-cover h-60 rounded-3xl"
-                    src={urlImagem(article.primary_image)}
-                    alt={article.title}
-                  />
-                  <Link to={`/posts/${article.id}`}>
-                    <h3 className="text-xl font-semibold hover:underline">
-                      {concatFuntion(article.title)}
-                    </h3>
-                  </Link>
-                  {article.short_description && (
-                    <p className="mt-2 mb-6">{article.short_description}</p>
-                  )}
-                  <Link
-                    to={`/posts/${article.id}`}
-                    className="bg-blue-500 hover:bg-blue-200 text-black font-bold px-6 py-2 rounded-lg"
-                  >
-                    Ver noticia
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-    </>
+          {articles.length > 1 && (
+            <section className="latest-section">
+              <div className="section-heading">
+                <h2>Últimas publicações</h2>
+                <span>Mais para descobrir</span>
+              </div>
+              <div className="articles-grid">
+                {articles.slice(1).map((article) => (
+                  <ArticleCard key={article.id} article={article} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+    </main>
   );
-};
-
-export default Home;
+}

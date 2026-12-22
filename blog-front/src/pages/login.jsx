@@ -2,6 +2,7 @@ import { loginUser, verificarSessao } from '../api/index';
 import { useNavigate } from 'react-router';
 import { useContext, useState } from 'react';
 import { AuthContext } from '../contexts/auth-context';
+import { Eye, EyeOff } from 'lucide-react';
 
 function Login() {
   const navigate = useNavigate();
@@ -10,6 +11,8 @@ function Login() {
   const [email, setEmail] = useState('');
   const [password, setPass] = useState('');
   const [feedback, setFeedback] = useState('');
+
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -37,7 +40,12 @@ function Login() {
   }
 
   return (
-    <section className="w-full md:w-[600px] mx-auto mt-40 border border-gray-200 rounded-xl p-12 bg-gray-100  ">
+    <section className="login-page form-panel">
+      <p className="eyebrow">Blog / Painel</p>
+      <h1 className="form-title">Bem-vindo de volta.</h1>
+      <p className="login-description">
+        Entre para gerenciar suas publicações.
+      </p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <label htmlFor="emailId">E-mail</label>
@@ -53,18 +61,31 @@ function Login() {
         </div>
         <div className="flex flex-col gap-4">
           <label htmlFor="passwordId">Senha</label>
-          <input
-            type="password"
-            name="password"
-            id="passwordId"
-            value={password}
-            onChange={(event) => setPass(event.target.value)}
-            required
-            className="input"
-          />
+          <div className="relative">
+            <input
+              type={mostrarSenha ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => setPass(event.target.value)}
+              autoComplete="current-password"
+              className="input pr-12"
+            />
+
+            <button
+              type="button"
+              onClick={() => setMostrarSenha((atual) => !atual)}
+              aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center"
+            >
+              {mostrarSenha ? (
+                <EyeOff size={20} aria-hidden="true" />
+              ) : (
+                <Eye size={20} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
         <button type="submit" className="btn-primary">
-          Login
+          Entrar
         </button>
       </form>
 
